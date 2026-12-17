@@ -1,5 +1,5 @@
-// ponytail: hardcoded precache list, bump CACHE_NAME when the file list or data changes
-const CACHE_NAME = 'drpciv-v19';
+// ponytail: hardcoded precache list, bump CACHE_NAME when the file list or data changes; install fetches with cache:'reload' so a bump never precaches stale copies
+const CACHE_NAME = 'drpciv-v20';
 const ASSETS = [
   'study.html',
   'manifest.json',
@@ -17,7 +17,7 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())
   );
 });
 
