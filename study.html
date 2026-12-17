@@ -128,6 +128,7 @@
   <option value="quiz">📝 Quiz (shuffled options)</option>
   <option id="tabUnresolved" value="unresolved">⚠️ Unresolved</option>
   <option id="tabCatA" value="catA">🏍 From category A</option>
+  <option id="tabReserve" value="reserve">🗂 Запас</option>
   <option id="tabFull" value="full">🔁 Full run</option>
   <option value="drill">🎯 Learn by pattern · 🔀 Look-alikes</option>
   <option id="tabNumbers" value="numbers">🔢 Numbers</option>
@@ -180,6 +181,15 @@
   not yet tested or still being tested. <b>rejected</b> = this exact answer was tried on the real site and
   scored wrong — shown only so you know what NOT to pick. <b>unknown</b> = no candidate answer at all yet.</p>
   <div id="unresolvedList"></div>
+</div>
+
+<!-- RESERVE: questions from other sources, never confirmed by the official site -->
+<div id="reservePane" hidden>
+  <p class="muted"><b>Запас: ответы НЕ подтверждены официальным сайтом.</b> Сначала выучи основные вопросы, потом просмотри эти.
+  Зелёным отмечен вероятный ответ, под некоторыми карточками есть пояснение.</p>
+  <div class="card"><b>💡 Огни днём.</b> Автомобили и сельхозтракторы обязаны ехать днём с ближним или дневным светом на <b>всех</b>
+  дорогах (изменение 2023 года). Гужевая повозка в этой норме не названа.</div>
+  <div id="reserveList"></div>
 </div>
 
 <!-- FROM CATEGORY A: general questions seen on the site's category-A (motorcycle) exam, wording verbatim -->
@@ -319,6 +329,7 @@
 <script src="topics.js"></script>
 <script src="unresolved.js"></script>
 <script src="cat_a.js"></script>
+<script src="reserve.js"></script>
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 const $ = (id) => document.getElementById(id);
@@ -398,6 +409,7 @@ renderCoverage();
 
 $("tabUnresolved").textContent = `⚠️ Unresolved (${UNRESOLVED.length})`;
 $("tabCatA").textContent = `🏍 From category A (${CAT_A.length})`;
+$("tabReserve").textContent = `🗂 Запас (${RESERVE.length})`;
 
 // ---- LEARN BY PATTERN: drill sets grouped by answer shape ----
 // 30 questions the real site showed most often (13–17× in 251 exams vs 6× average), most frequent first. ponytail: hand-pasted from 2026-11-25 stats, refresh by rerunning the count.
@@ -512,10 +524,11 @@ let lang = "en";
 function setLang(l) {
   lang = l;
   document.querySelectorAll("#langBar button").forEach((b) => b.classList.toggle("active", b.dataset.lang === l));
-  studyRendered = false; unresolvedRendered = false; numbersRendered = false; catARendered = false;
+  studyRendered = false; unresolvedRendered = false; numbersRendered = false; catARendered = false; reserveRendered = false;
   if (!$("studyPane").hidden) renderStudy();
   if (!$("unresolvedPane").hidden) renderUnresolved();
   if (!$("catAPane").hidden) renderCatA();
+  if (!$("reservePane").hidden) renderReserve();
   if (!$("quizPane").hidden && !$("quizRun").hidden) { if (deck && deck[qi]) deck[qi]._picked = picked(); showQuiz(); } // re-render current quiz question in new language, same shuffle, keep picks
   if (!$("fullPane").hidden && !$("fullRun").hidden) { if (fullDeck && fullDeck[fi]) fullDeck[fi]._picked = pickedFull(); showFull(); }
   if (!$("drillPane").hidden && !$("drillRun").hidden) showDrill();
@@ -543,17 +556,21 @@ function switchTab(t) {
   $("unresolvedPane").hidden = t !== "unresolved";
   $("fullPane").hidden = t !== "full";
   $("catAPane").hidden = t !== "catA";
+  $("reservePane").hidden = t !== "reserve";
   $("drillPane").hidden = t !== "drill";
   $("numbersPane").hidden = t !== "numbers";
   if (t === "study" && !studyRendered) renderStudy();
   if (t === "unresolved" && !unresolvedRendered) renderUnresolved();
   if (t === "numbers" && !numbersRendered) renderNumbers();
   if (t === "catA" && !catARendered) renderCatA();
+  if (t === "reserve" && !reserveRendered) renderReserve();
 }
 
 // ---- UNRESOLVED PANE ----
 let unresolvedRendered = false;
 let catARendered = false;
+let reserveRendered = false;
+function renderReserve() { reserveRendered = true; $("reserveList").innerHTML = RESERVE.map(unresolvedCardHtml).join(""); }
 function renderCatA() { catARendered = true; $("catAList").innerHTML = CAT_A.map(unresolvedCardHtml).join(""); }
 const STATUS_LABEL = { confirmed: "confirmed on the real site", candidate: "candidate", rejected: "rejected — do NOT pick this", unknown: "unknown — no candidate yet" };
 function renderUnresolved() {
@@ -579,6 +596,7 @@ function unresolvedCardHtml(u) {
     txt.a.map((a, k) => `<div class="opt${u.status !== "rejected" && letterSet.has("ABCDE"[k]) ? " correct" : ""}">${"ABCDE"[k]}. ${a}</div>`).join("") +
     (lang !== "ro" && u.ro ? `<div class="ro">${u.ro.q}</div>` : "") +
     `<div class="banner ${u.status}">${bannerText}</div>` +
+    (u.note ? `<div class="ruledout">💬 ${u.note}</div>` : "") +
     (u.ruledOut.length ? `<div class="ruledout">Previously tried &amp; rejected on site:<br>${u.ruledOut.map(combo).join("<br>")}</div>` : "") +
     `</div>`;
 }
