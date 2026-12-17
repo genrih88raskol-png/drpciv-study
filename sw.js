@@ -1,5 +1,5 @@
 // ponytail: hardcoded precache list, bump CACHE_NAME when the file list or data changes; install fetches with cache:'reload' so a bump never precaches stale copies
-const CACHE_NAME = 'drpciv-v20';
+const CACHE_NAME = 'drpciv-v21';
 const ASSETS = [
   'study.html',
   'manifest.json',
@@ -10,8 +10,6 @@ const ASSETS = [
   'translations_ru.js',
   'topics.js',
   'unresolved.js',
-  'cat_a.js',
-  'reserve.js',
   ...Array.from({ length: 15 }, (_, i) => `qchunks/questions.part${String(i).padStart(2, '0')}.js`),
 ];
 
